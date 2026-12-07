@@ -13,6 +13,7 @@ import work from './components/assets/icon_work3.png';
 import edu from './components/assets/icon_edu2.png';
 import project from './components/assets/icon_project.png';
 import about from './components/assets/icon_about.png';
+import { profile } from './data/portfolioData';
 import links from './components/assets/icon_links.png';
 
 export default function App() {
@@ -88,9 +89,9 @@ export default function App() {
           </div>
           <div className="p-12 pb-16">
             <h1 className="text-5xl font-bold text-gray-800 mt-6">
-              hi! <span className="text-orange-500">i'm Suryanshu</span>
+              hi! <span className="text-orange-500">i'm {profile.displayName}</span>
             </h1>
-            <p className="text-lg text-gray-600 mt-4">a student and engineer</p>
+            <p className="text-lg text-gray-600 mt-4">{profile.headline}</p>
           </div>
           <div className="flex justify-center gap-12 py-8">
             <div

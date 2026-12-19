@@ -3,23 +3,23 @@ import { education, experiences, profile, projects } from '../data/portfolioData
 
 export function ProjectsContent({ compact = false }) {
   return (
-    <ul className={compact ? 'space-y-6' : 'space-y-4 pl-10 pr-8 pt-10 pb-4'}>
-      {projects.map((item) => (
-        <li key={item.id} className="flex items-start relative">
-          <span className="absolute left-0 top-3 w-2 h-2 bg-gray-800 rounded-full" />
-          <div className="ml-6 flex-grow min-w-0">
-            <div className={compact ? 'font-semibold text-lg' : 'font-semibold text-2xl'}>
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">
-                {item.title}
-              </a>
-            </div>
-            <ul className={`list-disc list-inside mt-1 space-y-1 ${compact ? 'text-base' : 'text-lg'}`}>
-              {item.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
+    <ul className={compact ? 'space-y-5 px-2 py-3' : 'space-y-5 px-8 py-8'}>
+      {projects.map((item, index) => (
+        <li key={item.id} className={`relative flex items-center gap-5 sm:gap-7 ${compact ? 'flex-col items-stretch' : ''} ${index !== projects.length - 1 ? 'border-b border-gray-200 pb-5' : 'pb-1'}`}>
+          <div className="min-w-0 flex-1 text-left">
+            <a href={item.url || '#'} target={item.url ? '_blank' : undefined} rel={item.url ? 'noopener noreferrer' : undefined}
+              className={`font-semibold text-blue-500 underline underline-offset-2 hover:text-blue-700 ${compact ? 'text-lg' : 'text-xl sm:text-2xl'}`}>
+              {item.title}
+            </a>
+            {Array.isArray(item.points) && item.points.length > 0 && (
+              <ul className={`mt-2 list-disc space-y-1.5 pl-5 text-gray-800 ${compact ? 'text-sm' : 'text-base sm:text-lg'}`}>
+                {item.points.map((point, pointIndex) => <li key={`${item.id}-point-${pointIndex}`}>{point}</li>)}
+              </ul>
+            )}
           </div>
-          <div className={`${compact ? 'w-20 h-16' : 'w-48 h-36'} ml-auto flex-shrink-0 flex items-center justify-center`}>
-            <img src={item.image} alt={item.imageAlt} className="max-w-full max-h-full object-contain" />
-          </div>
+          {item.image && <div className={`${compact ? 'h-36 w-full' : 'h-28 w-36 sm:h-32 sm:w-44'} flex flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-50`}>
+            <img src={item.image} alt={item.imageAlt || item.title} className="h-full w-full object-contain" />
+          </div>}
         </li>
       ))}
     </ul>
@@ -28,23 +28,26 @@ export function ProjectsContent({ compact = false }) {
 
 export function ExperienceContent({ compact = false }) {
   return (
-    <div className="flex flex-col items-center text-left px-2 sm:px-4">
-      <p className="mt-2 text-gray-700 text-base text-center">
-        Work <span className="text-blue-500 text-lg">experience &amp; certifications </span>
+    <div className={`flex flex-col items-center text-left ${compact ? 'px-2' : 'px-4'}`}>
+      <p className="mt-2 text-center text-base text-gray-700">
+        Work <span className="text-lg text-blue-500">experience &amp; certifications </span>
         shape professionalism and decision-making. I'm grateful for opportunities that strengthened
         my core skills and enhanced communication in real-world contexts.
       </p>
-      <ul className="space-y-4 w-full mt-4">
+      <ul className="mt-5 w-full space-y-4">
         {experiences.map((item) => (
-          <li key={item.id} className="flex items-center relative">
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 bg-gray-800 rounded-full" />
-            <div className="ml-6 flex-1">
-              {item.title}
-              {item.type === 'certification' && <span className="ml-2 text-xs text-blue-600">Certification</span>}
+          <li key={item.id} className="flex items-start gap-3 border-b border-gray-200 pb-4 last:border-0">
+            <span className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-gray-800" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className={`font-semibold text-gray-900 ${compact ? 'text-base' : 'text-lg'}`}>{item.title}</h3>
+                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{item.type === 'certification' ? 'Certification' : 'Experience'}</span>
+              </div>
+              {item.organization && <p className="mt-1 text-sm font-medium text-gray-500">{item.organization}</p>}
+              {item.description && <p className="mt-2 text-sm leading-relaxed text-gray-700">{item.description}</p>}
+              {item.documentUrl && <a href={item.documentUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 underline underline-offset-2 hover:text-blue-800">View supporting document ↗</a>}
             </div>
-            <div className={`${compact ? 'w-14 h-14' : 'w-14 h-14'} ml-auto flex-shrink-0 flex items-center justify-center`}>
-              <img src={item.image} alt={item.imageAlt} className="max-w-full max-h-full object-contain" />
-            </div>
+            {item.image && <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center"><img src={item.image} alt={item.imageAlt || item.organization || item.title} className="max-h-full max-w-full object-contain" /></div>}
           </li>
         ))}
       </ul>
@@ -87,46 +90,45 @@ export function AboutContent({ compact = false }) {
       {compact ? (
         <>
           <img src={profile.photo} alt={profile.displayName} className="w-28 h-28 rounded-full object-cover shadow-md mb-4" />
-          <h2 className="text-3xl font-bold text-orange-500 mb-1">
-            {profile.displayName} <span className="text-orange-400 text-xl align-middle">| {profile.nativeName}</span>
-          </h2>
+          <div className="flex w-full items-center justify-between gap-3 mb-1">
+            <h2 className="min-w-0 text-left text-2xl sm:text-3xl font-bold text-orange-500">
+              {profile.displayName} <span className="text-orange-400 text-lg align-middle">| {profile.nativeName}</span>
+            </h2>
+            {profile.resumeUrl && <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sm font-medium text-blue-600 underline underline-offset-2 hover:text-blue-800">Resume</a>}
+          </div>
           <p className="text-lg text-gray-700 mb-2">{profile.description}</p>
         </>
       ) : (
         <div className="flex items-center p-6 gap-6">
           <img src={profile.photo} alt={profile.displayName} className="w-28 h-28 rounded-full object-cover shadow-md" />
-          <div className="flex flex-col text-left">
-            <h1 className="text-3xl font-bold text-gray-800 leading-snug">
-              <span className="text-blue-500">{profile.displayName} </span>
-              <span className="text-orange-400 text-xl">| {profile.nativeName}</span>
-            </h1>
+          <div className="flex-1 min-w-0 text-left">
+            <div className="flex items-center justify-between gap-4">
+              <h1 className="min-w-0 text-3xl font-bold text-gray-800 leading-snug">
+                <span className="text-blue-500">{profile.displayName} </span>
+                <span className="text-orange-400 text-xl">| {profile.nativeName}</span>
+              </h1>
+              {profile.resumeUrl && <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sm font-medium text-blue-600 underline underline-offset-2 hover:text-blue-800">Resume</a>}
+            </div>
             <p className="text-gray-700 mt-2 max-w-sm">{profile.description}</p>
           </div>
         </div>
       )}
       <div className={compact ? 'w-full text-left text-gray-600 text-base' : 'px-6 pl-12 pb-2 h-[220px] overflow-y-auto text-left text-gray-600 text-lg mt-1'}>
         <ul className={`list-disc ${compact ? 'pl-6' : 'pl-10'} space-y-1`}>
-          {profile.about.map((item) => <li key={item}>{item}</li>)}
+          {(profile.about || []).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
         </ul>
         <p className="mt-4 font-semibold">Coding:</p>
         <ul className={`list-disc ${compact ? 'pl-6' : 'pl-10'} space-y-1`}>
-          {profile.coding.map((item) => <li key={item}>{item}</li>)}
+          {(profile.coding || []).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
         </ul>
         <p className="mt-4 font-semibold">Hobbies:</p>
         <ul className={`list-disc ${compact ? 'pl-6' : 'pl-10'} space-y-1`}>
-          {profile.hobbies.map((item) => <li key={item}>{item}</li>)}
+          {(profile.hobbies || []).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
         </ul>
         <p className="mt-4 font-semibold">Language Proficiency:</p>
         <ul className={`list-disc ${compact ? 'pl-6' : 'pl-10'} space-y-1`}>
-          {profile.languages.map((item) => <li key={item}>{item}</li>)}
+          {(profile.languages || []).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
         </ul>
-        {profile.resumeUrl && (
-          <p className="mt-5">
-            <a href={profile.resumeUrl} download className="font-semibold text-blue-600 underline" target="_blank" rel="noopener noreferrer">
-              Download my resume
-            </a>
-          </p>
-        )}
       </div>
     </div>
   );

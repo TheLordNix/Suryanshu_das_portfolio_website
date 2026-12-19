@@ -15,6 +15,7 @@ import project from './components/assets/icon_project.png';
 import about from './components/assets/icon_about.png';
 import { profile } from './data/portfolioData';
 import links from './components/assets/icon_links.png';
+import AdminDashboard from './components/AdminDashboard';
 
 export default function App() {
   const [rainActive, setRainActive] = useState(true);
@@ -39,6 +40,11 @@ export default function App() {
   };
 
   const isMobile = useIsMobile();
+
+  // Keep every hook above this route check so hook order never changes.
+  if (window.location.pathname.replace(/\/$/, '') === '/admin') {
+    return <AdminDashboard />;
+  }
 
   if (isMobile) {
     return (

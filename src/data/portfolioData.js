@@ -14,7 +14,7 @@ import LeetCode from '../components/assets/leetcode_logo.png';
 import GitHub from '../components/assets/hithub_logo.png';
 import LinkedIn from '../components/assets/linkedin_logo.png';
 
-export const profile = {
+const defaultProfile = {
   name: 'Suryanshu',
   displayName: 'Suryanshu',
   nativeName: 'सूर्यांशु',
@@ -42,7 +42,7 @@ export const profile = {
   phone: '+91-9319684823',
 };
 
-export const projects = [
+const defaultProjects = [
   {
     id: 'jumpshot',
     title: 'JumpShot',
@@ -68,7 +68,7 @@ export const projects = [
   },
 ];
 
-export const experiences = [
+const defaultExperiences = [
   {
     id: 'rtds-internship',
     type: 'experience',
@@ -95,7 +95,7 @@ export const experiences = [
   },
 ];
 
-export const education = [
+const defaultEducation = [
   {
     id: 'mis',
     title: "Mother's International School, New Delhi (MIS)(2011-2024)",
@@ -114,6 +114,56 @@ export const education = [
 
 // Kept as a first-class data collection so skills can be managed in the admin
 // dashboard without introducing a separate visual window into the portfolio.
-export const skills = [
+const defaultSkills = [
   { id: 'game-development', name: 'Game Development', category: 'Development' },
 ];
+
+
+// Local prototype persistence. This is intentionally temporary: the production
+// version will read from a secured cloud API after the hosting/backend choice.
+const STORAGE_KEY = 'suryanshu-portfolio-content-v1';
+const defaults = {
+  profile: defaultProfile,
+  projects: defaultProjects,
+  experiences: defaultExperiences,
+  education: defaultEducation,
+  skills: defaultSkills,
+};
+
+function normalizePortfolio(saved) {
+  if (!saved || typeof saved !== 'object') return {};
+  return {
+    ...saved,
+    projects: Array.isArray(saved.projects) ? saved.projects.map(item => ({ ...item, points: Array.isArray(item.points) ? item.points : (typeof item.points === 'string' ? item.points.split('\n').filter(Boolean) : []) })) : defaults.projects,
+    experiences: Array.isArray(saved.experiences) ? saved.experiences.map(item => ({ description: '', documentUrl: '', ...item })) : defaults.experiences,
+    education: Array.isArray(saved.education) ? saved.education.map(item => ({ ...item, details: Array.isArray(item.details) ? item.details : (typeof item.details === 'string' ? item.details.split('\n').filter(Boolean) : []) })) : defaults.education,
+  };
+}
+
+function readSavedPortfolio() {
+  try {
+    if (typeof window === 'undefined') return null;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? normalizePortfolio(JSON.parse(raw)) : null;
+  } catch (error) {
+    console.warn('Could not read locally saved portfolio content:', error);
+    return null;
+  }
+}
+
+export const portfolioData = { ...defaults, ...(readSavedPortfolio() || {}) };
+export const profile = portfolioData.profile || defaultProfile;
+export const projects = portfolioData.projects || defaultProjects;
+export const experiences = portfolioData.experiences || defaultExperiences;
+export const education = portfolioData.education || defaultEducation;
+export const skills = portfolioData.skills || defaultSkills;
+
+export function savePortfolioData(nextData) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
+    return { success: true };
+  } catch (error) {
+    console.error('Could not save portfolio content:', error);
+    return { success: false, error };
+  }
+}

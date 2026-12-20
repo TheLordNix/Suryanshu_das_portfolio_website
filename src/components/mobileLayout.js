@@ -9,9 +9,11 @@ import WaveCanvas from './wavebackground';
 import RainCanvas from './RainCanvas';
 import SlideInBox from './slideInBox';
 import { AboutContent, EducationContent, ExperienceContent, LinksContent, ProjectsContent } from './portfolioContent';
-import { profile } from '../data/portfolioData';
+import { usePortfolioData } from '../data/PortfolioDataContext';
 
 export default function MobileLayout({ nightMode, setNightMode, rainActive, setRainActive }) {
+  const { profile } = usePortfolioData();
+
   const [activePanel, setActivePanel] = useState(null);
   const touchStartY = useRef(null);
   const buttonClass = 'flex flex-col items-center bg-yellow-50 rounded-xl py-3 shadow h-[88px] w-full';
